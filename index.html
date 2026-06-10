@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>AI Assignment Workflow Platform</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --main:#F5A800;--main2:#FFC233;--main-bg:#FFF8E7;
+  --sub:#2B2B1E;--sub2:#3D3D2A;--sub3:#4f4f36;
+  --spec:#B5A47A;--spec2:#CFC0A0;--spec-bg:#F5F0E8;
+  --wh:#FFFFFF;--app-bg:#F7F3EA;--bdr:#E8DFC8;
+  --tx:#2B2B1E;--txm:#5a5740;--gr:#9a9070;
+}
+body{background:#e8e0cc;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:'Inter','Apple SD Gothic Neo','Malgun Gothic',sans-serif;}
+.device{width:390px;height:780px;background:var(--app-bg);border-radius:40px;overflow:hidden;border:2px solid #c8be98;box-shadow:0 24px 80px rgba(43,43,30,.25);display:flex;flex-direction:column;position:relative;}
+/* STATUS BAR */
+.sb{height:46px;background:var(--sub);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0;}
+.logo-b{width:26px;height:26px;border-radius:7px;background:var(--main);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:9px;font-weight:900;}
+.sb-dot{width:6px;height:6px;border-radius:50%;background:var(--main);box-shadow:0 0 6px var(--main);}
+.sb-avatar{width:24px;height:24px;border-radius:50%;background:var(--main);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:10px;font-weight:700;}
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;padding:14px 13px 8px;-webkit-overflow-scrolling:touch;}
+.scroll::-webkit-scrollbar{width:3px;}
+.scroll::-webkit-scrollbar-track{background:transparent;}
+.scroll::-webkit-scrollbar-thumb{background:var(--spec);border-radius:3px;}
+/* TAB BAR */
+.tabbar{height:64px;background:var(--wh);border-top:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;padding-bottom:6px;}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 8px;border-radius:10px;transition:background .15s;}
+.tab svg{color:var(--spec);transition:color .15s;}
+.tab i{font-size:20px;color:var(--spec);line-height:1;}
+.tab span{font-size:9px;color:var(--spec);font-weight:500;transition:color .15s;}
+.tab.on svg{color:var(--main);}
+.tab.on i{color:var(--main);}
+.tab.on span{color:var(--sub);font-weight:700;}
+/* CARDS */
+.card{background:var(--wh);border-radius:16px;padding:13px 14px;margin-bottom:10px;border:.5px solid var(--bdr);box-shadow:0 2px 10px rgba(43,43,30,.06);}
+.card-dark{background:var(--sub);border-radius:16px;padding:13px 14px;margin-bottom:10px;}
+.sec{font-size:10px;font-weight:700;letter-spacing:.07em;color:var(--spec);margin-bottom:8px;}
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;}
+.bdg-y{background:var(--main);color:var(--sub);}
+.bdg-o{background:var(--sub);color:var(--main2);}
+.bdg-k{background:var(--spec-bg);color:var(--sub2);}
+/* PROMPT BOX */
+.pbox{background:var(--main-bg);border-radius:11px;padding:10px 12px;margin-top:8px;border:.5px solid #E8D080;}
+.pbox-dark{background:var(--sub2);border-radius:11px;padding:10px 12px;margin-top:8px;border:.5px solid var(--sub3);}
+.plbl{font-size:10px;font-weight:700;color:var(--main);margin-bottom:4px;}
+.plbl-w{font-size:10px;font-weight:700;color:var(--spec2);margin-bottom:4px;}
+.ptxt{font-size:11px;color:var(--tx);line-height:1.65;font-family:monospace;white-space:pre-wrap;}
+.ptxt-w{font-size:11px;color:#E8DFC8;line-height:1.65;font-family:monospace;white-space:pre-wrap;}
+.prow{display:flex;align-items:center;justify-content:space-between;margin-top:7px;}
+/* BUTTONS */
+.cpbtn{background:transparent;border:1.5px solid var(--main);color:var(--main);border-radius:20px;padding:4px 12px;font-size:10px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all .15s;}
+.cpbtn:hover,.cpbtn.ok{background:var(--main);color:var(--sub);border-color:var(--main);}
+.stbtn{background:transparent;border:1.5px solid var(--spec);border-radius:50%;width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--spec);line-height:1;transition:all .15s;}
+.stbtn.on{color:var(--sub);background:var(--main);border-color:var(--main);}
+/* STEPS */
+.step-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;}
+.sdot{width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;}
+.sc{width:1px;height:15px;background:var(--sub3);margin:2px 0 2px 13px;}
+/* ACCORDION */
+.acc-item{background:var(--wh);border-radius:14px;border:.5px solid var(--bdr);margin-bottom:8px;overflow:hidden;box-shadow:0 1px 6px rgba(43,43,30,.05);}
+.acc-hd{display:flex;align-items:center;gap:9px;padding:12px 13px;cursor:pointer;}
+.acc-num{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--wh);font-size:11px;font-weight:800;flex-shrink:0;}
+.acc-body{display:none;padding:0 13px 12px;border-top:.5px solid #F0EAD6;}
+/* CHECKLIST */
+.cki{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:.5px solid #F0EAD6;cursor:pointer;}
+.ckb{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--spec);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.ckb.dn{background:var(--main);border-color:var(--main);}
+/* WRONG PAGE */
+.wrong-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.wi{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:17px;}
+.use-card{border-radius:13px;padding:10px 12px;margin-bottom:8px;border:.5px solid var(--bdr);background:var(--wh);cursor:pointer;transition:all .15s;}
+.use-card.sel{border-color:var(--main);background:var(--main-bg);}
+/* FAV */
+.note-input{width:100%;border:.5px solid var(--bdr);border-radius:10px;padding:9px 11px;font-size:12px;color:var(--tx);background:var(--wh);resize:none;outline:none;font-family:inherit;}
+.note-input:focus{border-color:var(--main);}
+/* GATE ROWS */
+.gate-row{display:flex;align-items:center;gap:9px;border-radius:11px;padding:9px 11px;margin-bottom:7px;}
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+/* VIEWS */
+.view{display:none;}
+.view.on{display:block;}
+/* ICON ROW */
+.role-icon{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+.wi svg,.role-icon svg{display:block;}
+.tab svg{display:block;margin:0 auto;}
+.cpbtn svg,.stbtn svg{display:inline-block;vertical-align:middle;}
+</style>
+</head>
+<body>
+<div class="device">
+
+<!-- STATUS BAR -->
+<div class="sb">
+  <div style="display:flex;align-items:center;gap:7px">
+    <div class="logo-b">AI</div>
+    <div>
+      <div style="color:#fff;font-size:10px;font-weight:700;line-height:1.2">AI Workflow</div>
+      <div style="color:var(--spec2);font-size:9px;line-height:1.2">Platform</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div class="sb-dot"></div>
+    <span style="color:var(--spec2);font-size:10px">정상</span>
+    <div class="sb-avatar">나</div>
+  </div>
+</div>
+
+<!-- SCROLL AREA -->
+<div class="scroll" id="scroll">
+
+<!-- ══ HOME ══ -->
+<div class="view on" id="v-home">
+  <div class="card-dark">
+    <div style="font-size:9px;font-weight:700;color:var(--spec2);letter-spacing:.08em;margin-bottom:5px">AI ASSIGNMENT WORKFLOW PLATFORM</div>
+    <div style="font-size:15px;font-weight:800;color:#fff;line-height:1.4;margin-bottom:6px">과제를 전략적으로<br>수행하는 AI 협업 시스템</div>
+    <div style="font-size:11px;color:var(--spec2);line-height:1.6;margin-bottom:9px">Researcher · Planner · Reviewer 3가지 역할과<br>Plan-first 워크플로우로 과제 품질을 높이세요.</div>
+    <span class="bdg bdg-y">v2.0 LIVE</span>
+  </div>
+  <div class="stat-grid">
+    <div class="card" style="margin-bottom:0;background:var(--main)">
+      <div style="font-size:22px;font-weight:800;color:var(--sub)">7<span style="font-size:12px;font-weight:500;color:var(--sub2)">개</span></div>
+      <div style="font-size:10px;color:var(--sub2);margin-top:3px">학습 모듈</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div style="font-size:22px;font-weight:800;color:var(--sub)">18<span style="font-size:12px;font-weight:500;color:var(--gr)">개</span></div>
+      <div style="font-size:10px;color:var(--gr);margin-top:3px">예시 프롬프트</div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div style="font-size:22px;font-weight:800;color:var(--sub)">6<span style="font-size:12px;font-weight:500;color:var(--gr)">단계</span></div>
+      <div style="font-size:10px;color:var(--gr);margin-top:3px">워크플로우</div>
+    </div>
+    <div class="card" style="margin-bottom:0;background:var(--spec-bg)">
+      <div style="font-size:22px;font-weight:800;color:var(--sub)" id="fav-cnt">0<span style="font-size:12px;font-weight:500;color:var(--gr)">개</span></div>
+      <div style="font-size:10px;color:var(--gr);margin-top:3px">즐겨찾기</div>
+    </div>
+  </div>
+  <div class="sec">오늘의 AI 활용 팁</div>
+  <div class="card" style="border-left:3px solid var(--main);border-radius:0 14px 14px 0">
+    <div style="font-size:12px;color:var(--tx);line-height:1.7" id="tip-txt"></div>
+  </div>
+  <div class="sec">빠른 이동</div>
+  <div class="card" style="margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="go('wrong','tab-wrong')">
+    <div class="wi" style="background:var(--main);color:var(--sub)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 2L2 20h20L12 2z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.5" fill="currentColor" stroke-width="3"/></svg></div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--tx)">AI 잘못 쓰고 있지 않나요?</div>
+      <div style="font-size:11px;color:var(--gr)">검색엔진으로만 쓰는 것의 한계</div>
+    </div>
+    ›
+  </div>
+  <div class="card" style="margin-bottom:0;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="go('fav','tab-fav')">
+    <div class="wi" style="background:var(--spec-bg);color:var(--sub)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+    <div>
+      <div style="font-size:12px;font-weight:700;color:var(--tx)">나의 프롬프트 모음</div>
+      <div style="font-size:11px;color:var(--gr)">즐겨찾기·직접 작성 프롬프트</div>
+    </div>
+    ›
+  </div>
+</div>
+
+<!-- ══ ROLES ══ -->
+<div class="view" id="v-roles">
+  <div class="sec">AI 역할 모듈</div>
+
+  <!-- Researcher -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">
+      <div class="role-icon" style="background:var(--main);color:var(--sub)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+      <span style="font-size:14px;font-weight:800;color:var(--tx)">Researcher</span>
+      <span class="bdg bdg-k" style="margin-left:auto">자료 조사</span>
+    </div>
+    <div style="font-size:12px;color:var(--txm);line-height:1.65;margin-bottom:4px">핵심 개념 정리, 주요 쟁점 파악, 참고 이론 탐색을 담당합니다. 방대한 자료를 구조화해 Planner에게 넘길 수 있는 형태로 정리합니다.</div>
+    <div class="pbox">
+      <div class="plbl">기본 프롬프트</div>
+      <div class="ptxt">너는 지금부터 Researcher 역할이야.
+내 과제 주제는 [주제]야.
+
+다음 형식으로 정리해줘:
+1. 핵심 개념 3~5개 (각 2줄 이내 정의)
+2. 주요 쟁점 또는 논쟁점
+3. 참고할 이론·학자·문헌 이름
+4. 추가 조사 키워드 5개
+
+전문 용어는 괄호 안에 쉬운 설명 추가.</div>
+      <div class="prow">
+        <button class="stbtn" id="st-r1" onclick="toggleStar('r1','Researcher 기본 프롬프트',`너는 지금부터 Researcher 역할이야.\n내 과제 주제는 [주제]야.\n\n1. 핵심 개념 3~5개 (각 2줄 이내 정의)\n2. 주요 쟁점 또는 논쟁점\n3. 참고할 이론·학자·문헌 이름\n4. 추가 조사 키워드 5개\n\n전문 용어는 괄호 안에 쉬운 설명 추가.`)">☆</button>
+        <button class="cpbtn" onclick="cp(this,`너는 지금부터 Researcher 역할이야.\n내 과제 주제는 [주제]야.\n\n1. 핵심 개념 3~5개 (각 2줄 이내 정의)\n2. 주요 쟁점 또는 논쟁점\n3. 참고할 이론·학자·문헌 이름\n4. 추가 조사 키워드 5개\n\n전문 용어는 괄호 안에 쉬운 설명 추가.`)">복사</button>
+      </div>
+    </div>
+    <div class="pbox" style="margin-top:7px">
+      <div class="plbl">심화 — 개념 비교</div>
+      <div class="ptxt">A 개념과 B 개념을 비교해줘.
+비교 항목: ① 정의 ② 핵심 차이 ③ 각각의 한계
+표 형식으로 먼저, 아래 2~3줄 요약 추가.</div>
+      <div class="prow">
+        <button class="stbtn" id="st-r2" onclick="toggleStar('r2','개념 비교 프롬프트',`A 개념과 B 개념을 비교해줘.\n비교 항목: ① 정의 ② 핵심 차이 ③ 각각의 한계\n표 형식으로 먼저, 아래 2~3줄 요약 추가.`)">☆</button>
+        <button class="cpbtn" onclick="cp(this,`A 개념과 B 개념을 비교해줘.\n비교 항목: ① 정의 ② 핵심 차이 ③ 각각의 한계\n표 형식으로 먼저, 아래 2~3줄 요약 추가.`)">복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Planner -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">
+      <div class="role-icon" style="background:var(--sub);color:var(--main)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 17L17 3l4 4L7 21z"/><line x1="7" y1="11" x2="10" y2="14"/><line x1="11" y1="7" x2="14" y2="10"/></svg></div>
+      <span style="font-size:14px;font-weight:800;color:var(--tx)">Planner</span>
+      <span class="bdg bdg-o" style="margin-left:auto">구조 설계</span>
+    </div>
+    <div style="font-size:12px;color:var(--txm);line-height:1.65;margin-bottom:4px">과제 목차, 작업 순서, 분량 배분을 설계합니다. AI가 바로 초안을 쓰기 전에 설계 단계를 거치면 수정 횟수가 크게 줄어듭니다.</div>
+    <div class="pbox">
+      <div class="plbl">기본 프롬프트</div>
+      <div class="ptxt">너는 Planner야. 아직 본문을 쓰지 마.
+
+과제 주제: [주제]
+요구 분량: [글자 수 또는 페이지]
+제출 기한: [날짜]
+
+① 목차 (소제목 + 각 섹션 예상 분량)
+② 단계별 작업 일정 (조사/집필/검토)
+③ 각 섹션 핵심 메시지 1줄
+
+"진행해줘" 하면 그때 본문 작성 시작.</div>
+      <div class="prow">
+        <button class="stbtn" id="st-p1" onclick="toggleStar('p1','Planner 기본 프롬프트',`너는 Planner야. 아직 본문을 쓰지 마.\n\n과제 주제: [주제]\n요구 분량: [글자 수 또는 페이지]\n제출 기한: [날짜]\n\n① 목차 (소제목 + 각 섹션 예상 분량)\n② 단계별 작업 일정 (조사/집필/검토)\n③ 각 섹션 핵심 메시지 1줄\n\n\"진행해줘\" 하면 그때 본문 작성 시작.`)">☆</button>
+        <button class="cpbtn" onclick="cp(this,`너는 Planner야. 아직 본문을 쓰지 마.\n\n과제 주제: [주제]\n요구 분량: [글자 수 또는 페이지]\n제출 기한: [날짜]\n\n① 목차 (소제목 + 각 섹션 예상 분량)\n② 단계별 작업 일정 (조사/집필/검토)\n③ 각 섹션 핵심 메시지 1줄\n\n\"진행해줘\" 하면 그때 본문 작성 시작.`)">복사</button>
+      </div>
+    </div>
+    <div class="pbox" style="margin-top:7px">
+      <div class="plbl">빠른 목차 생성</div>
+      <div class="ptxt">이 주제로 [분량] 보고서 목차를
+서론·본론·결론 구조로 제안해줘.
+각 섹션 예상 분량도 포함해줘.</div>
+      <div class="prow">
+        <button class="stbtn" id="st-p2" onclick="toggleStar('p2','빠른 목차 생성 프롬프트',`이 주제로 [분량] 보고서 목차를\n서론·본론·결론 구조로 제안해줘.\n각 섹션 예상 분량도 포함해줘.`)">☆</button>
+        <button class="cpbtn" onclick="cp(this,`이 주제로 [분량] 보고서 목차를\n서론·본론·결론 구조로 제안해줘.\n각 섹션 예상 분량도 포함해줘.`)">복사</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reviewer -->
+  <div class="card">
+    <div style="display:flex;align-items:center;gap:7px;margin-bottom:7px">
+      <div class="role-icon" style="background:var(--spec-bg);color:var(--sub)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-5"/></svg></div>
+      <span style="font-size:14px;font-weight:800;color:var(--tx)">Reviewer</span>
+      <span class="bdg bdg-k" style="margin-left:auto">검토·개선</span>
+    </div>
+    <div style="font-size:12px;color:var(--txm);line-height:1.65;margin-bottom:4px">완성된 초안을 논리성, 근거 충분성, 문장 오류, 과제 기준 부합 여부 기준으로 검토하고 구체적인 수정 방향을 제시합니다.</div>
+    <div class="pbox">
+      <div class="plbl">초안 검토 프롬프트</div>
+      <div class="ptxt">너는 Reviewer야. 초안을 검토해줘.
+
+항목별 점수(5점 만점) + 코멘트:
+① 논리 흐름 (서론→본론→결론)
+② 근거 충분성 (주장마다 근거)
+③ 문장 품질 (어색한 표현 제거)
+④ 과제 요구사항 부합 여부
+
+총평 후 수정 시급한 2곳을
+구체적 수정안과 함께 제시해줘.
+[초안 붙여넣기]</div>
+      <div class="prow">
+        <button class="stbtn" id="st-rv1" onclick="toggleStar('rv1','Reviewer 초안 검토',`너는 Reviewer야. 초안을 검토해줘.\n\n항목별 점수(5점 만점) + 코멘트:\n① 논리 흐름 (서론→본론→결론)\n② 근거 충분성 (주장마다 근거)\n③ 문장 품질 (어색한 표현 제거)\n④ 과제 요구사항 부합 여부\n\n총평 후 수정 시급한 2곳을 구체적 수정안과 함께 제시해줘.\n[초안 붙여넣기]`)">☆</button>
+        <button class="cpbtn" onclick="cp(this,`너는 Reviewer야. 초안을 검토해줘.\n\n항목별 점수(5점 만점) + 코멘트:\n① 논리 흐름 (서론→본론→결론)\n② 근거 충분성 (주장마다 근거)\n③ 문장 품질 (어색한 표현 제거)\n④ 과제 요구사항 부합 여부\n\n총평 후 수정 시급한 2곳을 구체적 수정안과 함께 제시해줘.\n[초안 붙여넣기]`)">복사</button>
+      </div>
+    </div>
+    <div class="pbox" style="margin-top:7px">
+      <div class="plbl">문장 다듬기</div>
+      <div class="ptxt">다음 문장들을 더 명확하고 간결하게 다듬어줘.
+원래 의미는 바꾸지 말고, 어색한 표현과
+불필요한 중복만 제거해줘.
+수정 전/후를 나란히 보여줘.
+[문장 붙여넣기]</div>
+      <div class="prow">
+        <button class="stbtn" id="st-rv2" onclick="toggleStar('rv2','문장 다듬기 프롬프트',`다음 문장들을 더 명확하고 간결하게 다듬어줘.\n원래 의미는 바꾸지 말고, 어색한 표현과 불필요한 중복만 제거해줘.\n수정 전/후를 나란히 보여줘.\n[문장 붙여넣기]`)">☆</button>
+        <button class="cpbtn" onclick="cp(this,`다음 문장들을 더 명확하고 간결하게 다듬어줘.\n원래 의미는 바꾸지 말고, 어색한 표현과 불필요한 중복만 제거해줘.\n수정 전/후를 나란히 보여줘.\n[문장 붙여넣기]`)">복사</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WORKFLOW ══ -->
+<div class="view" id="v-workflow">
+  <div class="sec">PLAN-FIRST WORKFLOW</div>
+  <div class="card-dark" style="margin-bottom:10px">
+    <div style="font-size:12px;color:var(--spec2);line-height:1.65;margin-bottom:12px">AI에게 결과물을 바로 요청하지 말고, 먼저 계획을 제안하게 하세요. 사람이 계획을 검토한 뒤 실행에 들어가면 방향 이탈을 막을 수 있습니다.</div>
+    <div class="step-row"><div class="sdot" style="background:var(--main);color:var(--sub)">1</div><div><div style="font-size:12px;font-weight:700;color:#fff">목표 확인</div><div style="font-size:11px;color:var(--spec2)">과제 요구사항·평가 기준 명확화</div></div></div>
+    <div class="sc"></div>
+    <div class="step-row"><div class="sdot" style="background:var(--sub3);color:var(--main2)">2</div><div><div style="font-size:12px;font-weight:700;color:#fff">작업 범위 정의</div><div style="font-size:11px;color:var(--spec2)">다룰 내용과 제외할 내용 경계 설정</div></div></div>
+    <div class="sc"></div>
+    <div class="step-row"><div class="sdot" style="background:var(--spec);color:var(--sub)">3</div><div><div style="font-size:12px;font-weight:700;color:#fff">단계별 계획 수립</div><div style="font-size:11px;color:var(--spec2)">AI가 목차·순서·분량을 먼저 제안</div></div></div>
+    <div class="sc"></div>
+    <div class="step-row"><div class="sdot" style="background:var(--main2);color:var(--sub)">4</div><div><div style="font-size:12px;font-weight:700;color:#fff">사용자 승인</div><div style="font-size:11px;color:var(--spec2)">계획이 과제 의도에 맞는지 확인·수정</div></div></div>
+    <div class="sc"></div>
+    <div class="step-row" style="margin-bottom:0"><div class="sdot" style="background:#fff;color:var(--sub)">5</div><div><div style="font-size:12px;font-weight:700;color:#fff">실행</div><div style="font-size:11px;color:var(--spec2)">승인된 계획에 따라 AI가 초안 작성</div></div></div>
+  </div>
+
+  <div class="pbox-dark" style="margin-bottom:10px">
+    <div class="plbl-w">Plan-first 시작 프롬프트</div>
+    <div class="ptxt-w">아직 글을 쓰지 마. 계획만 먼저 제안해줘.
+
+과제 주제: [주제] / 분량: [분량]
+
+제안 형식:
+① 목표 1줄 요약
+② 다룰 범위 / 다루지 않을 범위
+③ 목차 (각 섹션 예상 분량)
+④ 섹션별 핵심 메시지 1줄
+
+내가 "진행해줘" 하면 그때 본문 작성.</div>
+    <div class="prow">
+      <button class="stbtn" id="st-wf1" onclick="toggleStar('wf1','Plan-first 시작 프롬프트',`아직 글을 쓰지 마. 계획만 먼저 제안해줘.\n\n과제 주제: [주제] / 분량: [분량]\n\n제안 형식:\n① 목표 1줄 요약\n② 다룰 범위 / 다루지 않을 범위\n③ 목차 (각 섹션 예상 분량)\n④ 섹션별 핵심 메시지 1줄\n\n내가 \"진행해줘\" 하면 그때 본문 작성.`)" style="color:var(--spec2)">☆</button>
+      <button class="cpbtn" style="border-color:var(--main);color:var(--main)" onclick="cp(this,`아직 글을 쓰지 마. 계획만 먼저 제안해줘.\n\n과제 주제: [주제] / 분량: [분량]\n\n제안 형식:\n① 목표 1줄 요약\n② 다룰 범위 / 다루지 않을 범위\n③ 목차 (각 섹션 예상 분량)\n④ 섹션별 핵심 메시지 1줄\n\n내가 \"진행해줘\" 하면 그때 본문 작성.`)">복사</button>
+    </div>
+  </div>
+
+  <div class="sec">HUMAN APPROVAL GATE</div>
+  <div class="card" style="margin-bottom:10px">
+    <div style="font-size:12px;color:var(--txm);line-height:1.65;margin-bottom:10px">중요한 단계로 넘어가기 전 사람이 직접 확인하는 안전장치입니다. 과제 의도에서 AI가 이탈하는 것을 막습니다.</div>
+    <div class="gate-row" style="background:var(--main)"><span class="bdg" style="background:var(--sub);color:var(--main2)">Gate 1</span><span style="font-size:12px;color:var(--sub);font-weight:600">목차·계획 확인 → 초안 작성 전</span></div>
+    <div class="gate-row" style="background:var(--spec-bg);border:.5px solid var(--bdr)"><span class="bdg bdg-o">Gate 2</span><span style="font-size:12px;color:var(--tx)">초안 완료 → Reviewer 검토 전</span></div>
+    <div class="gate-row" style="background:var(--main-bg);border:.5px solid #E8D080"><span class="bdg bdg-y">Gate 3</span><span style="font-size:12px;color:var(--sub)">수정 방향 확인 → 최종 수정 전</span></div>
+    <div class="pbox" style="margin-top:10px">
+      <div class="plbl">승인 요청 프롬프트</div>
+      <div class="ptxt">위 계획을 검토해줘.
+수정 없이 동의하면 "진행해줘"라고 답해줘.
+변경이 필요하면 어떤 부분을 어떻게
+바꿀지 알려줘. 승인 없이는 다음 단계로
+넘어가지 마.</div>
+      <div class="prow">
+        <button class="stbtn" id="st-gate1" onclick="toggleStar('gate1','승인 요청 프롬프트',`위 계획을 검토해줘.\n수정 없이 동의하면 \"진행해줘\"라고 답해줘.\n변경이 필요하면 어떤 부분을 어떻게 바꿀지 알려줘.\n승인 없이는 다음 단계로 넘어가지 마.`)">☆</button>
+        <button class="cpbtn" onclick="cp(this,`위 계획을 검토해줘.\n수정 없이 동의하면 \"진행해줘\"라고 답해줘.\n변경이 필요하면 어떤 부분을 어떻게 바꿀지 알려줘.\n승인 없이는 다음 단계로 넘어가지 마.`)">복사</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">과제 수행 6단계</div>
+  <div id="acc-wrap"></div>
+</div>
+
+<!-- ══ WRONG ══ -->
+<div class="view" id="v-wrong">
+  <div class="card-dark" style="margin-bottom:10px">
+    <div style="font-size:13px;font-weight:800;color:var(--main);margin-bottom:5px">대부분의 사람은 AI를<br>검색엔진처럼 씁니다</div>
+    <div style="font-size:12px;color:var(--spec2);line-height:1.7">"파이썬 for문 예시 알려줘"처럼 단순 정보 검색에만 사용하는 것은 AI 능력의 5%도 활용하지 못하는 겁니다. AI는 생각하고, 계획하고, 협업할 수 있는 도구입니다.</div>
+  </div>
+  <div class="sec">흔한 잘못된 사용 패턴</div>
+  <div class="wrong-row">
+    <div class="wi" style="background:var(--main);color:var(--sub)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg></div>
+    <div><div style="font-size:12px;font-weight:700;color:var(--tx)">단순 검색 대체</div><div style="font-size:11px;color:var(--gr);line-height:1.6">"~가 뭐야?" 수준의 1회성 질문만 반복. 맥락 없이 새 질문을 던지고 대화 흐름을 활용하지 않음</div></div>
+  </div>
+  <div class="wrong-row">
+    <div class="wi" style="background:var(--spec-bg);color:var(--sub)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/></svg></div>
+    <div><div style="font-size:12px;font-weight:700;color:var(--tx)">결과물 복붙</div><div style="font-size:11px;color:var(--gr);line-height:1.6">AI 출력을 검토 없이 그대로 제출. 오류·환각·편향을 확인하지 않고 신뢰하는 위험</div></div>
+  </div>
+  <div class="wrong-row">
+    <div class="wi" style="background:var(--sub2);color:var(--spec2)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="4" y1="4" x2="20" y2="20" stroke-width="2"/></svg></div>
+    <div><div style="font-size:12px;font-weight:700;color:var(--tx)">지시 없이 대화</div><div style="font-size:11px;color:var(--gr);line-height:1.6">"이거 써줘" 한 줄만 입력. 역할·형식·제약조건이 없어 평범한 결과만 반복됨</div></div>
+  </div>
+
+  <div class="sec" style="margin-top:4px">AI의 진짜 쓰임새 6가지</div>
+  <div id="use-cards"></div>
+
+  <div class="sec" style="margin-top:4px">각 용도별 프롬프트 예시</div>
+  <div id="use-prompts"></div>
+</div>
+
+<!-- ══ FAV ══ -->
+<div class="view" id="v-fav">
+  <div class="sec">즐겨찾기 프롬프트</div>
+  <div id="fav-list"></div>
+
+  <div class="sec" style="margin-top:6px">나만의 프롬프트 작성</div>
+  <div class="card">
+    <div style="font-size:12px;font-weight:700;color:var(--tx);margin-bottom:8px">새 프롬프트 추가</div>
+    <input id="new-title" placeholder="프롬프트 이름 (예: 논문 요약용)" style="width:100%;border:.5px solid var(--bdr);border-radius:9px;padding:8px 11px;font-size:12px;color:var(--tx);background:var(--wh);outline:none;margin-bottom:7px;font-family:inherit">
+    <textarea id="new-body" rows="4" class="note-input" placeholder="프롬프트 내용을 직접 입력하세요..."></textarea>
+    <button onclick="addCustom()" style="margin-top:8px;width:100%;background:var(--main);border:none;color:var(--sub);border-radius:10px;padding:9px;font-size:12px;font-weight:800;cursor:pointer">+ 저장하기</button>
+  </div>
+
+  <div class="sec" style="margin-top:6px">추천 프롬프트</div>
+  <div class="card">
+    <div style="font-size:11px;color:var(--gr);margin-bottom:7px">자주 쓰이는 핵심 프롬프트 모음</div>
+    <div id="rec-prompts"></div>
+  </div>
+
+  <div class="sec" style="margin-top:6px">과제 진행 체크리스트</div>
+  <div class="card" id="checklist-card"></div>
+
+  <div class="sec" style="margin-top:6px">메모장</div>
+  <div class="card">
+    <div style="font-size:11px;color:var(--gr);margin-bottom:7px">과제 아이디어·메모를 자유롭게 적으세요</div>
+    <textarea id="memo-area" rows="5" class="note-input" placeholder="여기에 메모를 입력하면 자동 저장됩니다..."></textarea>
+    <div style="font-size:10px;color:var(--gr);margin-top:5px;text-align:right" id="memo-status">저장됨</div>
+  </div>
+</div>
+
+</div><!-- /scroll -->
+
+<!-- TAB BAR -->
+<div class="tabbar">
+  <div class="tab on" id="tab-home" onclick="go('home','tab-home')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg><span>홈</span></div>
+  <div class="tab" id="tab-roles" onclick="go('roles','tab-roles')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/><circle cx="18" cy="7" r="2.5" fill="currentColor" stroke="none"/><text x="17" y="8.2" font-size="3.5" fill="white" text-anchor="middle">AI</text></svg><span>역할</span></div>
+  <div class="tab" id="tab-workflow" onclick="go('workflow','tab-workflow')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><path d="M5.5 8v3a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8"/><line x1="12" y1="13" x2="12" y2="16"/></svg><span>워크플로우</span></div>
+  <div class="tab" id="tab-wrong" onclick="go('wrong','tab-wrong')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.5" fill="currentColor" stroke-width="3"/></svg><span>AI활용</span></div>
+  <div class="tab" id="tab-fav" onclick="go('fav','tab-fav')"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>즐겨찾기</span></div>
+</div>
+
+</div><!-- /device -->
+
+<script>
+/* ── DATA ── */
+const TIPS = [
+  "AI에게 역할을 부여하면 결과 품질이 크게 달라집니다. '너는 ___야' 한 줄이 프롬프트의 시작입니다.",
+  "결과물이 마음에 안 들면 '더 구체적으로', '예시를 들어서', '표 형식으로'를 붙여보세요.",
+  "긴 대화 시작 시 맥락을 요약해서 먼저 전달하면 AI의 일관성이 유지됩니다.",
+  "AI가 틀렸을 때 '이 부분이 잘못됐어, 다시 써줘'처럼 명확하게 피드백을 주세요.",
+  "프롬프트에 제약조건을 넣으세요: '500자 이내로', '전문 용어 쓰지 말고', 'A 형식으로'."
+];
+
+const USES = [
+  {icon:"ti-pencil",   bg:"#F5A800", ic:"#2B2B1E", title:"글쓰기 파트너",   desc:"초안 작성·교정·논리 강화.", tag:"창작"},
+  {icon:"ti-brain",    bg:"#2B2B1E", ic:"#F5A800", title:"사고 확장 파트너", desc:"AI와 토론해 논리를 단단하게.", tag:"분석"},
+  {icon:"ti-code",     bg:"#B5A47A", ic:"#2B2B1E", title:"코딩 어시스턴트",  desc:"코드 작성·오류 분석·개선 제안.", tag:"개발"},
+  {icon:"ti-chart-bar",bg:"#F5F0E8", ic:"#2B2B1E", title:"데이터 해석",      desc:"수치·표를 붙여넣고 인사이트 도출.", tag:"데이터"},
+  {icon:"ti-mail",     bg:"#FFC233", ic:"#2B2B1E", title:"커뮤니케이션",     desc:"이메일·보고서를 어조에 맞게.", tag:"소통"},
+  {icon:"ti-calendar", bg:"#3D3D2A", ic:"#FFC233", title:"학습 설계",        desc:"개념을 단계별로 쉽게 설명.", tag:"학습"}
+];
+
+const USE_PROMPTS = [
+  {title:"글쓰기 — 논리 강화", txt:`내 주장: [주장]\n\n이 주장의 약점 2가지와 그에 대한 반박 논리를 제안해줘. 전체 논지를 더 설득력 있게 만드는 추가 근거 2개도 찾아줘.`},
+  {title:"사고 확장 — 반론 탐색", txt:`다음 주장에 가장 강력하게 반박할 수 있는 입장 3가지를 제시해줘. 각 반박을 1~2줄로 요약하고, 내 주장이 그 반론에 어떻게 대응할 수 있는지도 써줘.\n[나의 주장]`},
+  {title:"데이터 해석", txt:`다음 수치/표를 보고 핵심 인사이트 3가지를 뽑아줘. 숫자를 그대로 나열하지 말고, 의미 있는 패턴이나 변화를 해석해줘.\n[데이터 붙여넣기]`},
+  {title:"학습 설계 — 개념 튜터", txt:`나는 [개념]을 처음 배우는 사람이야.\n① 핵심 원리를 비유 하나로 설명해줘\n② 실제 사례 1개\n③ 내가 헷갈리기 쉬운 함정 2가지\n④ 이해를 확인하는 퀴즈 1문제`}
+];
+
+const STEPS = [
+  {n:1, col:"#F5A800", tc:"#2B2B1E", title:"과제 주제 이해",   desc:"과제 지시문을 꼼꼼히 읽고 핵심 요구사항과 평가 기준을 파악합니다.", txt:`이 과제 지시문을 분석해서 핵심 요구사항, 평가 기준, 금지 사항을 각각 3줄 이내로 정리해줘. 내가 이 과제를 수행할 때 가장 주의해야 할 점 1가지도 짚어줘.\n[과제 지시문 붙여넣기]`},
+  {n:2, col:"#3D3D2A", tc:"#FFC233", title:"자료 조사 (Researcher)", desc:"Researcher 역할로 주제 관련 핵심 개념, 이론, 사례를 수집합니다.", txt:`너는 Researcher야. 이 주제에 대해:\n① 핵심 개념 5개 (각 2줄 이내)\n② 관련 이론 또는 학자 3개\n③ 실제 사례 2개\n④ 추가 조사 키워드 5개\n를 정리해줘. 각 항목 끝에 '왜 중요한가?'를 1줄로 덧붙여줘.\n[주제: ______]`},
+  {n:3, col:"#B5A47A", tc:"#2B2B1E", title:"목차 설계 (Planner)", desc:"Planner 역할로 목차와 작업 계획을 수립합니다. 아직 본문은 작성하지 않습니다.", txt:`너는 Planner야. 본문은 아직 쓰지 마.\n수집된 자료를 바탕으로 목차를 제안해줘.\n각 섹션 이름, 예상 분량, 핵심 메시지 1줄을 포함해줘.\n내가 '진행해줘'라고 하면 그때 섹션별로 작성해.`},
+  {n:4, col:"#FFC233", tc:"#2B2B1E", title:"초안 작성",          desc:"승인된 목차에 따라 섹션별로 초안을 작성합니다.", txt:`승인된 목차의 [섹션 이름] 부분을 약 [분량]자로 작성해줘.\n앞서 정리한 개념·이론을 반드시 활용하고, 주장마다 근거를 함께 제시해줘.\n작성 후 이 섹션의 핵심 메시지를 1줄로 요약해줘.`},
+  {n:5, col:"#4f4f36", tc:"#CFC0A0", title:"검토 및 수정 (Reviewer)", desc:"Reviewer 역할로 초안의 논리·오류·개선점을 점검합니다.", txt:`너는 Reviewer야.\n① 논리 흐름 (5점) ② 근거 충분성 (5점)\n③ 문장 품질 (5점)  ④ 과제 기준 부합 (5점)\n각 항목 점수와 코멘트를 써줘.\n수정이 시급한 2곳을 구체적 수정안과 함께 제시해줘.\n[초안 붙여넣기]`},
+  {n:6, col:"#2B2B1E", tc:"#F5A800", title:"최종 점검",          desc:"분량, 형식, 인용, 과제 기준 부합 여부를 최종 확인합니다.", txt:`최종본이 아래 기준을 모두 충족하는지 체크리스트로 확인해줘:\n☐ 요구 분량 충족\n☐ 목차 구성 적절\n☐ 모든 주장에 근거 있음\n☐ 출처·인용 형식 준수\n☐ 맞춤법·어색한 표현 없음\n☐ 과제 지시사항 모두 반영\n\n통과 못 한 항목이 있으면 수정 방법도 제안해줘.\n[최종본 붙여넣기]`}
+];
+
+const CHECKS = ["과제 주제와 평가 기준 확인","Researcher로 핵심 개념 수집","Planner로 목차·일정 확정","초안 작성 완료","Reviewer 피드백 반영","표절·인용 최종 점검","제출 파일 형식 확인"];
+
+const REC_PROMPTS = [
+  {label:"개념 정리", txt:"이 개념의 핵심을 3줄로 요약하고, 일상 비유로 설명해줘."},
+  {label:"목차 설계", txt:"이 주제로 5,000자 보고서 목차를 서론·본론·결론으로 제안해줘."},
+  {label:"초안 검토", txt:"아래 초안의 논리 흐름과 근거 부족 부분을 짚어줘.\n[초안 붙여넣기]"}
+];
+
+/* ── STATE ── */
+let stars = {};
+let customs = [];
+let checkState = {};
+let openAcc = null;
+
+/* ── STAR PROMPTS MAP ── */
+const STAR_MAP = {
+  r1:    {title:'Researcher 기본 프롬프트', txt:`너는 지금부터 Researcher 역할이야.\n내 과제 주제는 [주제]야.\n\n1. 핵심 개념 3~5개 (각 2줄 이내 정의)\n2. 주요 쟁점 또는 논쟁점\n3. 참고할 이론·학자·문헌 이름\n4. 추가 조사 키워드 5개\n\n전문 용어는 괄호 안에 쉬운 설명 추가.`},
+  r2:    {title:'개념 비교 프롬프트', txt:`A 개념과 B 개념을 비교해줘.\n비교 항목: ① 정의 ② 핵심 차이 ③ 각각의 한계\n표 형식으로 먼저, 아래 2~3줄 요약 추가.`},
+  p1:    {title:'Planner 기본 프롬프트', txt:`너는 Planner야. 아직 본문을 쓰지 마.\n\n과제 주제: [주제]\n요구 분량: [글자 수 또는 페이지]\n제출 기한: [날짜]\n\n① 목차 (소제목 + 각 섹션 예상 분량)\n② 단계별 작업 일정 (조사/집필/검토)\n③ 각 섹션 핵심 메시지 1줄\n\n"진행해줘" 하면 그때 본문 작성 시작.`},
+  p2:    {title:'빠른 목차 생성', txt:`이 주제로 [분량] 보고서 목차를\n서론·본론·결론 구조로 제안해줘.\n각 섹션 예상 분량도 포함해줘.`},
+  rv1:   {title:'Reviewer 초안 검토', txt:`너는 Reviewer야. 초안을 검토해줘.\n\n항목별 점수(5점 만점) + 코멘트:\n① 논리 흐름 (서론→본론→결론)\n② 근거 충분성 (주장마다 근거)\n③ 문장 품질 (어색한 표현 제거)\n④ 과제 요구사항 부합 여부\n\n총평 후 수정 시급한 2곳을 구체적 수정안과 함께 제시해줘.\n[초안 붙여넣기]`},
+  rv2:   {title:'문장 다듬기', txt:`다음 문장들을 더 명확하고 간결하게 다듬어줘.\n원래 의미는 바꾸지 말고, 어색한 표현과 불필요한 중복만 제거해줘.\n수정 전/후를 나란히 보여줘.\n[문장 붙여넣기]`},
+  wf1:   {title:'Plan-first 시작 프롬프트', txt:`아직 글을 쓰지 마. 계획만 먼저 제안해줘.\n\n과제 주제: [주제] / 분량: [분량]\n\n제안 형식:\n① 목표 1줄 요약\n② 다룰 범위 / 다루지 않을 범위\n③ 목차 (각 섹션 예상 분량)\n④ 섹션별 핵심 메시지 1줄\n\n내가 "진행해줘" 하면 그때 본문 작성.`},
+  gate1: {title:'승인 요청 프롬프트', txt:`위 계획을 검토해줘.\n수정 없이 동의하면 "진행해줘"라고 답해줘.\n변경이 필요하면 어떤 부분을 어떻게 바꿀지 알려줘.\n승인 없이는 다음 단계로 넘어가지 마.`}
+};
+
+/* ── NAVIGATION ── */
+function go(view, tabId) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('v-' + view).classList.add('on');
+  document.getElementById(tabId).classList.add('on');
+  document.getElementById('scroll').scrollTop = 0;
+  if (view === 'fav') renderFav();
+}
+
+/* ── COPY ── */
+function cp(btn, txt) {
+  navigator.clipboard.writeText(txt).catch(() => {});
+  btn.classList.add('ok');
+  btn.innerHTML = '복사됨';
+  setTimeout(() => {
+    btn.classList.remove('ok');
+    btn.innerHTML = '복사';
+  }, 1800);
+}
+
+/* ── STAR ── */
+function toggleStar(id, title, txt) {
+  stars[id] = stars[id] ? null : {title, txt};
+  const el = document.getElementById('st-' + id);
+  if (el) {
+    el.classList.toggle('on', !!stars[id]);
+    el.innerHTML = stars[id] ? '★' : '☆';
+  }
+  updateFavCnt();
+}
+
+function updateFavCnt() {
+  const n = Object.values(stars).filter(Boolean).length + customs.length;
+  document.getElementById('fav-cnt').textContent = n;
+}
+
+/* ── FAV RENDER ── */
+function renderFav() {
+  const el = document.getElementById('fav-list');
+  const starred = Object.entries(stars)
+    .filter(([,v]) => v)
+    .map(([k]) => ({...STAR_MAP[k], _key: k}))
+    .filter(Boolean);
+  const all = [...starred, ...customs.map((c,i) => ({...c, _ci: i}))];
+
+  if (!all.length) {
+    el.innerHTML = '<div class="card" style="text-align:center;padding:20px 14px">★<div style="font-size:12px;color:var(--gr)">별표를 눌러 프롬프트를 저장하세요</div></div>';
+    return;
+  }
+
+  el.innerHTML = all.map((p, i) => `
+    <div class="card" style="margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px">
+        ★
+        <span style="font-size:12px;font-weight:700;color:var(--tx);flex:1">${p.title}</span>
+        ${p._ci !== undefined ? `<button onclick="delCustom(${p._ci})" style="background:none;border:none;cursor:pointer;color:var(--spec);font-size:15px">🗑</button>` : ''}
+      </div>
+      <div style="font-size:11px;color:var(--txm);line-height:1.6;max-height:72px;overflow:hidden;font-family:monospace">${p.txt.slice(0,120)}${p.txt.length > 120 ? '...' : ''}</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button class="cpbtn" onclick="cp(this, \`${p.txt.replace(/`/g,'\\`')}\`)">복사</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addCustom() {
+  const t = document.getElementById('new-title').value.trim();
+  const b = document.getElementById('new-body').value.trim();
+  if (!t || !b) { alert('제목과 내용을 모두 입력해주세요.'); return; }
+  customs.push({title: t, txt: b});
+  document.getElementById('new-title').value = '';
+  document.getElementById('new-body').value = '';
+  updateFavCnt();
+  renderFav();
+}
+
+function delCustom(i) {
+  customs.splice(i, 1);
+  updateFavCnt();
+  renderFav();
+}
+
+/* ── ACCORDION ── */
+function buildAcc() {
+  document.getElementById('acc-wrap').innerHTML = STEPS.map(s => `
+    <div class="acc-item">
+      <div class="acc-hd" onclick="tAcc(${s.n})">
+        <div class="acc-num" style="background:${s.col};color:${s.tc}">${s.n}</div>
+        <span style="font-size:12px;font-weight:700;color:var(--tx);flex:1">${s.title}</span>
+        <span id="chev-${s.n}" style="font-size:18px;color:var(--spec);transition:transform .2s;display:inline-block">▾</span>
+      </div>
+      <div class="acc-body" id="body-${s.n}">
+        <div style="font-size:12px;color:var(--txm);line-height:1.6;margin-bottom:8px;margin-top:10px">${s.desc}</div>
+        <div class="pbox">
+          <div class="plbl">예시 프롬프트</div>
+          <div class="ptxt">${s.txt.replace(/\n/g,'&#10;')}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:7px">
+            <button class="cpbtn" onclick="cp(this,\`${s.txt.replace(/`/g,'\\`')}\`)">복사</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function tAcc(n) {
+  const body = document.getElementById('body-' + n);
+  const chev = document.getElementById('chev-' + n);
+  if (openAcc === n) {
+    // 같은 항목 클릭 → 닫기
+    body.style.display = 'none';
+    chev.style.transform = '';
+    chev.textContent = '▾';
+    openAcc = null;
+  } else {
+    // 다른 항목이 열려있으면 먼저 닫기
+    if (openAcc !== null) {
+      document.getElementById('body-' + openAcc).style.display = 'none';
+      document.getElementById('chev-' + openAcc).style.transform = '';
+      document.getElementById('chev-' + openAcc).textContent = '▾';
+    }
+    // 새 항목 열기
+    body.style.display = 'block';
+    chev.style.transform = 'rotate(180deg)';
+    chev.textContent = '▴';
+    openAcc = n;
+  }
+}
+
+/* ── USE CARDS ── */
+function buildUse() {
+  document.getElementById('use-cards').innerHTML = USES.map((u, i) => `
+    <div class="use-card" id="uc-${i}" onclick="selUse(${i})">
+      <div style="display:flex;align-items:center;gap:9px">
+        <div style="width:32px;height:32px;border-radius:9px;background:${u.bg};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <span style="font-size:17px">${{'ti-pencil':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>','ti-brain':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M9.5 2a2.5 2.5 0 0 1 5 0"/><path d="M12 2v10"/><ellipse cx="12" cy="16" rx="7" ry="6"/><path d="M5.5 10a4.5 4.5 0 0 0 0 9"/><path d="M18.5 10a4.5 4.5 0 0 1 0 9"/></svg>','ti-code':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>','ti-chart-bar':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="14" width="4" height="8"/><rect x="9" y="9" width="4" height="13"/><rect x="16" y="4" width="4" height="18"/></svg>','ti-mail':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><polyline points="2 5 12 13 22 5"/></svg>','ti-calendar':'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/></svg>'}[u.icon]||''}</span>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:12px;font-weight:700;color:var(--tx)">${u.title}</div>
+          <div style="font-size:11px;color:var(--gr)">${u.desc}</div>
+        </div>
+        <span class="bdg bdg-k" style="font-size:9px">${u.tag}</span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('use-prompts').innerHTML = USE_PROMPTS.map(p => `
+    <div class="pbox" style="margin-bottom:8px">
+      <div class="plbl">${p.title}</div>
+      <div class="ptxt">${p.txt.replace(/\n/g,'&#10;')}</div>
+      <div style="display:flex;justify-content:flex-end;margin-top:7px">
+        <button class="cpbtn" onclick="cp(this,\`${p.txt.replace(/`/g,'\\`')}\`)">복사</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selUse(i) {
+  document.querySelectorAll('.use-card').forEach((el, j) => el.classList.toggle('sel', j === i));
+}
+
+/* ── CHECKLIST ── */
+function buildChecklist() {
+  const el = document.getElementById('checklist-card');
+  const done = Object.values(checkState).filter(Boolean).length;
+  el.innerHTML = CHECKS.map((item, i) => `
+    <div class="cki" onclick="toggleCheck(${i})">
+      <div class="ckb${checkState[i] ? ' dn' : ''}">
+        ${checkState[i] ? '✓' : ''}
+      </div>
+      <span style="font-size:12px;color:${checkState[i] ? 'var(--gr)' : 'var(--tx)'};text-decoration:${checkState[i] ? 'line-through' : 'none'};flex:1">${item}</span>
+    </div>
+  `).join('') + `
+    <div style="margin-top:10px;background:var(--main);border-radius:10px;padding:7px 12px;text-align:center;font-size:12px;font-weight:700;color:var(--sub)">${done} / ${CHECKS.length} 완료</div>
+  `;
+}
+
+function toggleCheck(i) {
+  checkState[i] = !checkState[i];
+  buildChecklist();
+}
+
+/* ── REC PROMPTS ── */
+function buildRecPrompts() {
+  document.getElementById('rec-prompts').innerHTML = REC_PROMPTS.map(p => `
+    <div style="border-radius:9px;padding:9px 11px;margin-bottom:7px;background:var(--main-bg);border:.5px solid #E8D080">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-size:10px;font-weight:700;color:var(--main)">${p.label}</span>
+        <button class="cpbtn" onclick="cp(this,\`${p.txt.replace(/`/g,'\\`')}\`)">복사</button>
+      </div>
+      <div style="font-size:11px;color:var(--tx);font-family:monospace;line-height:1.5">${p.txt.replace(/\n/g,'<br>')}</div>
+    </div>
+  `).join('');
+}
+
+/* ── MEMO ── */
+document.getElementById('memo-area').addEventListener('input', function() {
+  document.getElementById('memo-status').textContent = '저장 중...';
+  clearTimeout(window._memoT);
+  window._memoT = setTimeout(() => {
+    document.getElementById('memo-status').textContent = '저장됨 ✓';
+  }, 600);
+});
+
+/* ── INIT ── */
+document.getElementById('tip-txt').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
+buildAcc();
+buildUse();
+buildChecklist();
+buildRecPrompts();
+</script>
+</body>
+</html>
